@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ერთი კითხვა ❤️</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: linear-gradient(135deg, #ff758c, #ff7eb3);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+.container {
+    background: white;
+    padding: 45px 20px;
+    border-radius: 25px;
+    text-align: center;
+    width: 90%;
+    max-width: 450px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    position: relative;
+    z-index: 1;
+}
+
+h1 {
+    color: #ff4b75;
+    margin-bottom: 40px;
+    font-size: 30px;
+}
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 60px;
+}
+
+button {
+    border: none;
+    padding: 15px 27px;
+    font-size: 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    touch-action: manipulation;
+}
+
+#yes {
+    background: #ff4b75;
+    color: white;
+    position: relative;
+    z-index: 2;
+}
+
+#no {
+    background: #555;
+    color: white;
+    position: fixed;
+    z-index: 100;
+    touch-action: none;
+}
+
+#message {
+    color: #ff4b75;
+    font-size: 24px;
+    margin-top: 25px;
+    font-weight: bold;
+    line-height: 1.5;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>თავს მომატყვნევიებ? </h1>
+
+    <div class="buttons">
+        <button id="yes">კი ❤️</button>
+    </div>
+
+    <div id="message"></div>
+
+</div>
+
+<button id="no">არა 💔</button>
+
+<script>
+
+const noButton = document.getElementById("no");
+const yesButton = document.getElementById("yes");
+const message = document.getElementById("message");
+
+let finished = false;
+
+function moveButton() {
+
+    if (finished) return;
+
+    const padding = 20;
+    const safeDistance = 180;
+
+    const maxX = window.innerWidth - noButton.offsetWidth - padding;
+    const maxY = window.innerHeight - noButton.offsetHeight - padding;
+
+    const yesRect = yesButton.getBoundingClientRect();
+
+    let x, y;
+    let attempts = 0;
+    let validPosition = false;
+
+    while (attempts < 500) {
+
+        x = padding + Math.random() * Math.max(0, maxX - padding);
+        y = padding + Math.random() * Math.max(0, maxY - padding);
+
+        const noRect = {
+            left: x,
+            right: x + noButton.offsetWidth,
+            top: y,
+            bottom: y + noButton.offsetHeight
+        };
+
+        const overlaps =
+            noRect.left < yesRect.right + safeDistance &&
+            noRect.right > yesRect.left - safeDistance &&
+            noRect.top < yesRect.bottom + safeDistance &&
+            noRect.bottom > yesRect.top - safeDistance;
+
+        if (!overlaps) {
+            validPosition = true;
+            break;
+        }
+
+        attempts++;
+    }
+
+    if (validPosition) {
+        noButton.style.left = x + "px";
+        noButton.style.top = y + "px";
+    }
+}
+
+// კომპიუტერზე
+noButton.addEventListener("pointerenter", (event) => {
+
+    if (event.pointerType === "mouse") {
+        moveButton();
+    }
+
+});
+
+// ტელეფონზე
+noButton.addEventListener("pointerdown", (event) => {
+
+    if (event.pointerType === "touch") {
+        event.preventDefault();
+        moveButton();
+    }
+
+});
+
+// კი-ს დაჭერა
+yesButton.addEventListener("click", () => {
+
+    finished = true;
+
+    noButton.style.display = "none";
+    yesButton.style.display = "none";
+
+    message.textContent = "აბა რააააა ❤️";
+
+});
+
+// საწყისი პოზიცია
+window.addEventListener("load", () => {
+
+    // არა-ს საწყისი პოზიცია ეკრანის ზედა მარჯვენა მხარეს
+    noButton.style.left =
+        (window.innerWidth - noButton.offsetWidth - 25) + "px";
+
+    noButton.style.top = "25px";
+
+    // თუ მაინც ახლოსაა კი-სთან, გადავა სხვა ადგილას
+    const noRect = noButton.getBoundingClientRect();
+    const yesRect = yesButton.getBoundingClientRect();
+
+    const close =
+        noRect.left < yesRect.right + 180 &&
+        noRect.right > yesRect.left - 180 &&
+        noRect.top < yesRect.bottom + 180 &&
+        noRect.bottom > yesRect.top - 180;
+
+    if (close) {
+        moveButton();
+    }
+
+});
+
+window.addEventListener("resize", moveButton);
+
+</script>
+
+</body>
+</html>
